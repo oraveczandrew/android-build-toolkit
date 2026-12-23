@@ -95,6 +95,38 @@ class StripToStringClassVisitorTest {
     }
 
     @Test
+    fun `debug transform keeps toString but removes the marker annotation`() {
+        val transformedBytes = transform(readClassBytes(FixtureDataClass::class.java), stripToString = false)
+        val methods = mutableListOf<Pair<String, String>>()
+        val annotations = mutableListOf<String>()
+        ClassReader(transformedBytes).accept(
+            object : ClassVisitor(Opcodes.ASM9) {
+                override fun visitAnnotation(
+                    descriptor: String,
+                    visible: Boolean,
+                ): org.objectweb.asm.AnnotationVisitor? {
+                    annotations.add(descriptor)
+                    return null
+                }
+
+                override fun visitMethod(
+                    access: Int,
+                    name: String,
+                    descriptor: String,
+                    signature: String?,
+                    exceptions: Array<out String>?,
+                ): MethodVisitor? {
+                    methods.add(name to descriptor)
+                    return null
+                }
+            },
+            ClassReader.SKIP_CODE or ClassReader.SKIP_DEBUG or ClassReader.SKIP_FRAMES
+        )
+        assertTrue(methods.any { it.first == "toString" && it.second == "()Ljava/lang/String;" })
+        assertFalse(annotations.contains("Lhu/oandras/buildtoolkit/annotations/StripToStringInRelease;"))
+    }
+
+    @Test
     fun `stripped class has no toString method or marker annotation`() {
         val strippedBytes = transform(readClassBytes(FixtureDataClass::class.java))
         val methods = mutableListOf<Pair<String, String>>()
@@ -155,9 +187,12 @@ class StripToStringClassVisitorTest {
         return classLoader.loadClass(originalClass.name)
     }
 
-    private fun transform(classBytes: ByteArray): ByteArray {
+    private fun transform(classBytes: ByteArray, stripToString: Boolean = true): ByteArray {
         val classWriter = ClassWriter(0)
-        ClassReader(classBytes).accept(StripToStringClassVisitor(classWriter), 0)
+        ClassReader(classBytes).accept(
+            StripToStringClassVisitor(classWriter, stripToString),
+            0
+        )
         return classWriter.toByteArray()
     }
 

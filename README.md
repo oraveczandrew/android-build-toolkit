@@ -18,6 +18,7 @@ value class MyValue(val id: Int, val name: String)
 
 - Debug variants keep the method, so Kotlin-generated `toString()` on value/data classes is available for debugging.
 - Non-debug variants (release, beta, alpha, benchmark) have the method removed, so `Any.toString()` is used and the generated string code is gone.
+- The marker annotation itself is removed from every variant by the transform, so it is not needed at runtime. Add the `annotations` artifact as `compileOnly`.
 
 The transform runs through Android Gradle Plugin's instrumentation API (`InstrumentationScope.ALL`, so dependency classes are covered too). It uses AGP's cacheable ASM instrumentation task, and the Gradle build cache is enabled in `gradle.properties`.
 
@@ -35,8 +36,8 @@ Releases are intended to be served through JitPack from GitHub tags/releases:
 // buildscript classpath
 classpath("com.github.oraveczandrew.android-build-toolkit:gradle-plugin:<tag>")
 
-// app/library dependencies
-implementation("com.github.oraveczandrew.android-build-toolkit:annotations:<tag>")
+// annotation usage in app/library modules
+compileOnly("com.github.oraveczandrew.android-build-toolkit:annotations:<tag>")
 ```
 
 Then apply the plugin in the Android module:

@@ -20,6 +20,8 @@ import com.android.build.api.instrumentation.AsmClassVisitorFactory
 import com.android.build.api.instrumentation.ClassContext
 import com.android.build.api.instrumentation.ClassData
 import com.android.build.api.instrumentation.InstrumentationParameters
+import org.gradle.api.provider.Property
+import org.gradle.api.tasks.Input
 import org.objectweb.asm.AnnotationVisitor
 import org.objectweb.asm.ClassVisitor
 import org.objectweb.asm.MethodVisitor
@@ -30,14 +32,22 @@ private const val STRIP_TO_STRING_ANNOTATION: String =
 private const val STRIP_TO_STRING_ANNOTATION_DESCRIPTOR: String =
     "Lhu/oandras/buildtoolkit/annotations/StripToStringInRelease;"
 
+interface StripToStringParameters : InstrumentationParameters {
+    @get:Input
+    val stripToString: Property<Boolean>
+}
+
 abstract class StripToStringClassVisitorFactory :
-    AsmClassVisitorFactory<InstrumentationParameters.None> {
+    AsmClassVisitorFactory<StripToStringParameters> {
 
     override fun createClassVisitor(
         classContext: ClassContext,
         nextClassVisitor: ClassVisitor,
     ): ClassVisitor {
-        return StripToStringClassVisitor(nextClassVisitor)
+        return StripToStringClassVisitor(
+            nextClassVisitor = nextClassVisitor,
+            stripToString = parameters.get().stripToString.get(),
+        )
     }
 
     override fun isInstrumentable(classData: ClassData): Boolean {
@@ -47,6 +57,7 @@ abstract class StripToStringClassVisitorFactory :
 
 internal class StripToStringClassVisitor(
     nextClassVisitor: ClassVisitor,
+    private val stripToString: Boolean = true,
 ) : ClassVisitor(Opcodes.ASM9, nextClassVisitor) {
 
     override fun visitAnnotation(descriptor: String, visible: Boolean): AnnotationVisitor? {
@@ -63,7 +74,7 @@ internal class StripToStringClassVisitor(
         signature: String?,
         exceptions: Array<out String>?,
     ): MethodVisitor? {
-        if (name == "toString" && descriptor == "()Ljava/lang/String;") {
+        if (stripToString && name == "toString" && descriptor == "()Ljava/lang/String;") {
             return null
         }
         return super.visitMethod(access, name, descriptor, signature, exceptions)

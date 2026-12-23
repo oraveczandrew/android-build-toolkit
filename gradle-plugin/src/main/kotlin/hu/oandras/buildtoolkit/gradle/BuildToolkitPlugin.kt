@@ -30,11 +30,12 @@ class BuildToolkitPlugin : Plugin<Project> {
             )
 
         androidComponents.onVariants { variant ->
-            if (variant.buildType != "debug") {
-                variant.instrumentation.transformClassesWith(
-                    StripToStringClassVisitorFactory::class.java,
-                    InstrumentationScope.ALL
-                ) {}
+            val stripToString = variant.buildType != "debug"
+            variant.instrumentation.transformClassesWith(
+                StripToStringClassVisitorFactory::class.java,
+                InstrumentationScope.ALL
+            ) { parameters ->
+                parameters.stripToString.set(stripToString)
             }
         }
     }
