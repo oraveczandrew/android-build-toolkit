@@ -1,0 +1,13 @@
+[versions]
+kotlin = "2.5.0"
+agp = "9.5.3"
+asm = "9.11.1"
+junit = "4.13.2"
+
+[libraries]
+agp-gradle-api = { module = "com.android.tools.build:gradle-api", version.ref = "agp" }
+asm = { module = "org.ow2.asm:asm", version.ref = "asm" }
+junit = { module = "junit:junit", version.ref = "junit" }
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

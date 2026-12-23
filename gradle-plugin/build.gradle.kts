@@ -1,7 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    kotlin("jvm")
+    alias(libs.plugins.kotlin.jvm)
     `java-gradle-plugin`
     `maven-publish`
 }
@@ -22,11 +22,11 @@ kotlin {
 }
 
 dependencies {
-    compileOnly("com.android.tools.build:gradle-api:9.5.3")
-    implementation("org.ow2.asm:asm:9.11.1")
+    compileOnly(libs.agp.gradle.api)
+    implementation(libs.asm)
 
     testImplementation(project(":annotations"))
-    testImplementation("junit:junit:4.13.2")
+    testImplementation(libs.junit)
 }
 
 gradlePlugin {
