@@ -122,7 +122,7 @@ class StripToStringClassVisitorTest {
             },
             ClassReader.SKIP_CODE or ClassReader.SKIP_DEBUG or ClassReader.SKIP_FRAMES
         )
-        assertTrue(methods.any { it.first == "toString" && it.second == "()Ljava/lang/String;" })
+        assertTrue(methods.any { (val first, val second) -> first == "toString" && second == "()Ljava/lang/String;" })
         assertFalse(annotations.contains("Lhu/oandras/buildtoolkit/annotations/StripToStringInRelease;"))
     }
 
@@ -154,7 +154,7 @@ class StripToStringClassVisitorTest {
             },
             ClassReader.SKIP_CODE or ClassReader.SKIP_DEBUG or ClassReader.SKIP_FRAMES
         )
-        assertFalse(methods.any { it.first == "toString" && it.second == "()Ljava/lang/String;" })
+        assertFalse(methods.any { (val first, val second) -> first == "toString" && second == "()Ljava/lang/String;" })
         assertFalse(annotations.contains("Lhu/oandras/buildtoolkit/annotations/StripToStringInRelease;"))
     }
 

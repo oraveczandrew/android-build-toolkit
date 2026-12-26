@@ -18,6 +18,7 @@ kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
         freeCompilerArgs.add("-Xfull-value-classes")
+        freeCompilerArgs.add("-Xcompanion-blocks")
     }
 }
 
@@ -27,6 +28,8 @@ dependencies {
 
     testImplementation(project(":annotations"))
     testImplementation(libs.junit)
+    testImplementation(libs.agp.gradle.api)
+    testImplementation(gradleTestKit())
 }
 
 gradlePlugin {
@@ -34,6 +37,10 @@ gradlePlugin {
         create("buildToolkit") {
             id = "hu.oandras.buildtoolkit"
             implementationClass = "hu.oandras.buildtoolkit.gradle.BuildToolkitPlugin"
+        }
+        create("dependencyCycles") {
+            id = "hu.oandras.buildtoolkit.dependencycycles"
+            implementationClass = "hu.oandras.buildtoolkit.gradle.dependencycycles.DependencyCyclePlugin"
         }
     }
 }

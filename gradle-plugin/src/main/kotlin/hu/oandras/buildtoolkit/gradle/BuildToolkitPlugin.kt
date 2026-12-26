@@ -21,6 +21,7 @@ import com.android.build.api.variant.AndroidComponentsExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 
+@Suppress("unused")
 class BuildToolkitPlugin : Plugin<Project> {
 
     override fun apply(project: Project) {
