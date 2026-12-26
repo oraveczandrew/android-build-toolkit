@@ -92,7 +92,9 @@ class DependencyGraph private constructor(
                 val sourceTargets = result.getOrPut(source) { TreeSet() }
                 for (target in targets) {
                     sourceTargets.add(target)
-                    result.getOrPut(target) { TreeSet() }
+                    if (target !in result) {
+                        result[target] = TreeSet()
+                    }
                 }
             }
             return result
@@ -102,7 +104,9 @@ class DependencyGraph private constructor(
             val map = mutableMapOf<String, MutableSet<String>>()
             for ([source, target] in edges) {
                 map.getOrPut(source) { mutableSetOf() }.add(target)
-                map.getOrPut(target) { mutableSetOf() }
+                if (target !in map) {
+                    map[target] = mutableSetOf()
+                }
             }
             return DependencyGraph(map)
         }
@@ -116,7 +120,9 @@ class DependencyGraph private constructor(
                 val sourceTargets = result.getOrPut(source) { TreeSet() }
                 sourceTargets.addAll(targets)
                 for (target in targets) {
-                    result.getOrPut(target) { TreeSet() }
+                    if (target !in result) {
+                        result[target] = TreeSet()
+                    }
                 }
             }
             return fromSortedAdjacency(result)
