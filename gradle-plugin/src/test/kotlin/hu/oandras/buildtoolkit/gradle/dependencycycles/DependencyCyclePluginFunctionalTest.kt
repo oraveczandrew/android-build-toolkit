@@ -238,7 +238,12 @@ class DependencyCyclePluginFunctionalTest {
             ?: File(System.getProperty("user.home"), "Library/Android/sdk").absolutePath
         val platforms = File(sdkRoot, "platforms")
         if (!platforms.isDirectory) return null
+        fun isInstalled(dirName: String): Boolean = File(platforms, "$dirName/android.jar").isFile
+        for (api in listOf(37, 36, 35)) {
+            if (isInstalled("android-$api") || isInstalled("android-$api.0")) return api
+        }
         return platforms.listFiles().orEmpty()
+            .filter { it.isDirectory && File(it, "android.jar").isFile }
             .mapNotNull { it.name.toAndroidApiLevel() }
             .maxOrNull()
     }
@@ -246,9 +251,7 @@ class DependencyCyclePluginFunctionalTest {
     private fun String.toAndroidApiLevel(): Int? {
         if (!startsWith("android-")) return null
         val version = removePrefix("android-")
-        val major = version.substringBefore('.').toIntOrNull() ?: return null
-        val minor = version.substringAfter('.', "").toIntOrNull()
-        if (minor != null && minor > 0) return null
-        return major
+        if ('.' in version) return null
+        return version.toIntOrNull()
     }
 }
