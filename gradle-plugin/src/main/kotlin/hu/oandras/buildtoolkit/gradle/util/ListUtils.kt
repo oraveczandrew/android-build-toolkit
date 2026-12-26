@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:Suppress("ReplaceManualRangeWithIndicesCalls")
+
 package hu.oandras.buildtoolkit.gradle.util
 
 internal inline fun <T> List<T>.forEachElement(action: (T) -> Unit) {
