@@ -122,6 +122,9 @@ class DependencyCyclePluginFunctionalTest {
             """
             pluginManagement {
                 repositories {
+                    maven {
+                        url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+                    }
                     google()
                     mavenCentral()
                     gradlePluginPortal()
@@ -129,6 +132,9 @@ class DependencyCyclePluginFunctionalTest {
             }
             dependencyResolutionManagement {
                 repositories {
+                    maven {
+                        url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+                    }
                     google()
                     mavenCentral()
                 }
@@ -143,6 +149,9 @@ class DependencyCyclePluginFunctionalTest {
             """
             buildscript {
                 repositories {
+                    maven {
+                        url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+                    }
                     google()
                     mavenCentral()
                 }
